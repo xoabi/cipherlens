@@ -1,3 +1,4 @@
+# Modified for CipherLens through 2026-12-10. See CHANGES.md and UPSTREAM.md.
 
 import logging
 logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
@@ -5,9 +6,9 @@ logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(mes
 import tempfile
 import os
 import hashlib
-import stegoveritas
+import cipherlens_engine
 from glob import glob
-from stegoveritas.modules.image import SVImage
+from cipherlens_engine.modules.image import SVImage
 
 SCRIPTDIR = os.path.dirname(os.path.realpath(__file__))
 
@@ -15,7 +16,7 @@ def test_extract_frames_gif():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'colormap_stego.gif'), '-out', tmpdirname, '-extract_frames'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         frames = glob(os.path.join(tmpdirname, '*_frame_*.gif'))
@@ -33,7 +34,7 @@ def test_extract_frames_apng():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'Animated_PNG_example_bouncing_beach_ball.png'), '-out', tmpdirname, '-extract_frames'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         frames = glob(os.path.join(tmpdirname, '*_frame_*.png'))

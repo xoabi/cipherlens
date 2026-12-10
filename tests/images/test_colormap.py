@@ -1,3 +1,4 @@
+# Modified for CipherLens through 2026-12-10. See CHANGES.md and UPSTREAM.md.
 
 import logging
 logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
@@ -5,9 +6,9 @@ logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(mes
 import tempfile
 import os
 import hashlib
-import stegoveritas
+import cipherlens_engine
 from glob import glob
-from stegoveritas.modules.image import SVImage
+from cipherlens_engine.modules.image import SVImage
 
 SCRIPTDIR = os.path.dirname(os.path.realpath(__file__))
 
@@ -15,7 +16,7 @@ def test_colormap_brute():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'colormap.png'), '-out', tmpdirname, '-colorMap'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         _, _, files = next(os.walk(tmpdirname))
@@ -32,7 +33,7 @@ def test_colormap_extract_index():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'colormap.png'), '-out', tmpdirname, '-colorMap', '1'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         _, _, files = next(os.walk(tmpdirname))
@@ -47,7 +48,7 @@ def test_colormap_extract_range_keep():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'colormap.png'), '-out', tmpdirname, '-colorMapRange', '1', '2'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         # We should see our secret text

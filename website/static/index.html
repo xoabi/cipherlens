@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="CipherLens image steganography and file analysis.">
+  <title>CipherLens — File analysis</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to analysis</a>
+  <aside class="sidebar" aria-label="Workspace navigation">
+      <a class="wordmark" href="/" aria-label="CipherLens home">cipherlens<span class="brand-mark">/</span></a>
+      <nav class="header-nav" aria-label="Workspace">
+        <a class="rail-link current" href="#main" aria-current="page">Analyze</a>
+        <button type="button" class="rail-link" id="history-toggle" aria-expanded="false" aria-controls="history-panel">History</button>
+      </nav>
+  </aside>
+  <div class="page-shell">
+    <header class="topbar">
+      <h1 id="page-title">Analyze files</h1>
+      <div class="engine-status" id="engine-status" role="status"><span class="status-dot" aria-hidden="true"></span><span id="engine-status-text">Checking engine</span></div>
+    </header>
+
+    <dialog id="history-panel" class="history-panel" aria-labelledby="history-title" hidden>
+      <div class="section-heading"><span id="history-title" class="eyebrow">HISTORY</span><button type="button" id="history-close" class="text-button">Close ×</button></div>
+      <div id="history-list"></div>
+    </dialog>
+
+    <main id="main" aria-labelledby="page-title">
+      <div id="global-error" class="notice error-notice" role="alert" hidden></div>
+      <div id="engine-notice" class="notice" hidden><strong id="engine-notice-title">The full engine is unavailable.</strong> <span id="engine-notice-text"></span> <span>Quick scan remains available.</span></div>
+
+      <form id="analysis-form" class="workspace">
+        <section class="input-column" aria-labelledby="input-title">
+          <div class="section-heading"><h2 id="input-title" class="eyebrow">FILES</h2><span class="meta-label" id="upload-limit">MAX 64 MB / BATCH</span></div>
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Choose files to analyze, or drag files here">
+            <div class="drop-inner">
+              <span class="upload-cross" aria-hidden="true">↑</span>
+              <div class="drop-copy"><h3>Drop files here</h3><span class="browse-label">or choose files</span></div>
+              <p class="format-note">PNG / JPEG / GIF / BMP / TIFF<br>Other files supported</p>
+            </div>
+          </div>
+          <input type="file" id="file-input" name="files" multiple hidden>
+          <input type="file" id="folder-input" webkitdirectory multiple hidden>
+          <div id="selection-loading" class="selection-loading" role="status" hidden><span class="loading-spinner" aria-hidden="true"></span><span id="selection-loading-text">Preparing file selection…</span></div>
+          <div id="selected-files" class="selected-files" aria-live="polite"></div>
+          <div class="upload-toolbar"><div class="input-bottom"><span id="selection-summary" class="small muted">No files selected</span><div class="selection-actions"><button type="button" id="choose-folder" class="text-button small">Choose folder</button><button type="button" id="clear-files" class="text-button small" hidden>Clear all</button></div></div>
+          <div class="run-actions"><button class="primary-button" type="submit" id="analyze-button" disabled><span id="analyze-label">Analyze files</span><span aria-hidden="true">↗</span></button><button type="button" class="secondary-button" id="cancel-button" hidden>Cancel run</button></div></div>
+        </section>
+
+        <section class="settings-column" aria-labelledby="settings-title">
+          <div class="section-heading"><h2 id="settings-title" class="eyebrow">ANALYSIS</h2><span class="meta-label" id="mode-indicator">AUTOMATIC</span></div>
+          <fieldset class="mode-options"><legend class="sr-only">Analysis mode</legend>
+            <label class="mode-option"><input type="radio" name="mode" value="full" checked><span><strong>Full analysis</strong><span>Image analysis, extraction, and file checks.</span></span></label>
+            <label class="mode-option"><input type="radio" name="mode" value="quick"><span><strong>Quick scan</strong><span>File checks only.</span></span></label>
+          </fieldset>
+
+          <details class="settings-details" id="module-details">
+            <summary><span>Analysis options</span><span class="details-sign" aria-hidden="true">+</span></summary>
+            <p class="small muted">Leave unchecked to run automatically.</p>
+            <fieldset id="module-fields" class="module-fields"><legend class="sr-only">Analysis modules</legend>
+              <label><input type="checkbox" value="meta">Metadata (EXIF + XMP)</label>
+              <label><input type="checkbox" value="exif">EXIF metadata</label>
+              <label><input type="checkbox" value="xmp">XMP metadata</label>
+              <label><input type="checkbox" value="imageTransform">Image transformations</label>
+              <label><input type="checkbox" value="bruteLSB">Brute-force LSB</label>
+              <label><input type="checkbox" value="extractLSB">Selected LSB extraction</label>
+              <label><input type="checkbox" value="colorMap">Color map</label>
+              <label><input type="checkbox" value="extract_frames">Animation frames</label>
+              <label><input type="checkbox" value="trailing">Trailing data</label>
+              <label><input type="checkbox" value="carve">Embedded-file carving</label>
+              <label><input type="checkbox" value="steghide">Steghide</label>
+              <label><input type="checkbox" value="debug">Debug logging</label>
+            </fieldset>
+            <div id="lsb-settings" class="dependent-settings" hidden><p class="small">Channel bit positions (0–7), separated by commas. Leave a channel blank to skip it.</p><div class="four-fields"><label>Red<input id="lsb-red" type="text" value="0" placeholder="0,1" inputmode="numeric"></label><label>Green<input id="lsb-green" type="text" value="0" placeholder="0,1" inputmode="numeric"></label><label>Blue<input id="lsb-blue" type="text" value="0" placeholder="0,1" inputmode="numeric"></label><label>Alpha<input id="lsb-alpha" type="text" placeholder="—" inputmode="numeric"></label></div></div>
+            <div id="colormap-settings" class="dependent-settings" hidden><label class="field-label" for="colormap-indexes">Palette views (optional indexes)</label><input id="colormap-indexes" type="text" placeholder="e.g. 0, 4, 15" inputmode="numeric"><p class="small muted">Leave blank for all views. A range highlights those indexes in every view.</p><div class="two-fields"><label>Highlight start<input id="colormap-start" type="number" min="0" max="255" placeholder="0"></label><label>Highlight end (exclusive)<input id="colormap-end" type="number" min="1" max="256" placeholder="16"></label></div></div>
+            <div id="steghide-settings" class="dependent-settings" hidden><label class="field-label" for="password">Extraction password (optional)</label><input id="password" type="password" autocomplete="off" placeholder="Password"><label class="field-label" for="wordlist">Or upload a wordlist</label><input id="wordlist" type="file" accept=".txt,.list,.dic,text/plain"></div>
+          </details>
+
+          <details class="settings-details" id="scan-details"><summary><span>Scan limits</span><span class="details-sign" aria-hidden="true">+</span></summary><div class="three-fields"><label>Hint scan · MiB<input type="number" id="scan-mib" min="1" max="512" value="16" required></label><label>Min. string length<input type="number" id="min-string" min="1" max="1024" value="6" required></label><label>Findings / category<input type="number" id="max-findings" min="1" max="10000" value="100" required></label></div><p class="small muted">Hashes and entropy always cover the whole file.</p></details>
+        </section>
+      </form>
+
+      <section id="run-status" class="run-status" role="status" aria-live="polite" aria-atomic="true" hidden><div class="run-status-heading"><span class="run-state-label"><span id="run-spinner" class="loading-spinner" aria-hidden="true"></span><span id="run-state" class="eyebrow">QUEUED</span></span><span id="run-elapsed" class="meta-label"></span></div><p id="run-message">Waiting for the analysis engine.</p><div id="transfer-progress-container" class="progress-row" hidden><progress id="transfer-progress" max="100" value="0" aria-label="Upload progress"></progress><span id="transfer-progress-label" class="meta-label"></span></div><div id="analysis-progress-container" class="progress-row" hidden><progress id="analysis-progress" max="1" value="0" aria-label="Files completed"></progress><span id="analysis-progress-label" class="meta-label"></span></div><ol class="run-stages" aria-label="Analysis stages"><li data-stage="upload">Upload</li><li data-stage="queued">Queue</li><li data-stage="analysis">Analyze</li><li data-stage="report">Reports</li></ol><div class="activity-line" aria-hidden="true"></div></section>
+
+      <section id="results" class="results" aria-labelledby="results-title" hidden>
+        <div class="results-heading"><div><h2 id="results-title">Results</h2></div><div class="report-links" id="report-links"></div></div>
+        <div class="results-toolbar"><label for="result-file" class="meta-label">FILE</label><select id="result-file" aria-label="Select input for all result tabs"></select><div class="file-navigation"><button id="previous-file" class="file-step" type="button" aria-label="Previous input file" disabled>←</button><span id="file-position" class="meta-label">0 / 0</span><button id="next-file" class="file-step" type="button" aria-label="Next input file" disabled>→</button></div><span id="result-status" class="meta-label"></span></div><div id="selected-context" class="selected-context" aria-live="polite"></div>
+        <div class="result-tabs" role="tablist" aria-label="Analysis results">
+          <button id="tab-overview" class="result-tab" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview">Overview</button>
+          <button id="tab-images" class="result-tab" role="tab" aria-selected="false" aria-controls="panel-images" data-tab="images" tabindex="-1">Images <span id="count-images"></span></button>
+          <button id="tab-strings" class="result-tab" role="tab" aria-selected="false" aria-controls="panel-strings" data-tab="strings" tabindex="-1">Strings <span id="count-strings"></span></button>
+          <button id="tab-signatures" class="result-tab" role="tab" aria-selected="false" aria-controls="panel-signatures" data-tab="signatures" tabindex="-1">Signatures <span id="count-signatures"></span></button>
+          <button id="tab-files" class="result-tab" role="tab" aria-selected="false" aria-controls="panel-files" data-tab="files" tabindex="-1">Files <span id="count-files"></span></button>
+          <button id="tab-log" class="result-tab" role="tab" aria-selected="false" aria-controls="panel-log" data-tab="log" tabindex="-1">Log</button>
+        </div>
+        <div id="panel-overview" class="result-panel" role="tabpanel" aria-labelledby="tab-overview"><div id="overview-content"></div></div>
+        <div id="panel-images" class="result-panel" role="tabpanel" aria-labelledby="tab-images" hidden><p class="panel-caption">Images for the selected input.</p><div id="images-content"></div></div>
+        <div id="panel-strings" class="result-panel" role="tabpanel" aria-labelledby="tab-strings" hidden><div class="panel-tools"><label class="search-label" for="string-search">Filter strings<input id="string-search" type="search" placeholder="Text, URL, or keyword…"></label><span id="string-count" class="meta-label"></span></div><div id="strings-content"></div></div>
+        <div id="panel-signatures" class="result-panel" role="tabpanel" aria-labelledby="tab-signatures" hidden><p class="panel-caption">Pattern matches, not confirmed embedded files.</p><div id="signatures-content"></div></div>
+        <div id="panel-files" class="result-panel" role="tabpanel" aria-labelledby="tab-files" hidden><p class="panel-caption">Files for the selected input. Batch reports include all inputs.</p><div id="files-content"></div></div>
+        <div id="panel-log" class="result-panel" role="tabpanel" aria-labelledby="tab-log" hidden><div class="panel-tools"><span class="meta-label">BATCH ANALYSIS LOG</span><button id="copy-log" type="button" class="text-button small">Copy log</button></div><pre id="engine-log" class="engine-log" tabindex="0"></pre></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="image-dialog" class="image-dialog" aria-labelledby="image-dialog-title"><div class="dialog-top"><span id="image-dialog-title" class="meta-label"></span><button type="button" id="image-close" class="text-button">Close ×</button></div><div id="image-loading" class="image-loading" role="status" hidden><span class="loading-spinner" aria-hidden="true"></span><span id="image-loading-text">Loading image…</span></div><img id="image-dialog-image" alt=""><a id="image-dialog-download" class="text-button" download>Download image</a></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

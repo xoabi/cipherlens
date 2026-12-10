@@ -1,3 +1,4 @@
+# Modified for CipherLens through 2026-12-10. See CHANGES.md and UPSTREAM.md.
 
 import logging
 logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
@@ -5,7 +6,7 @@ logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(mes
 import tempfile
 import os
 import hashlib
-import stegoveritas
+import cipherlens_engine
 
 SCRIPTDIR = os.path.dirname(os.path.realpath(__file__))
 
@@ -13,7 +14,7 @@ def test_lsb_brute_1():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'lsb_red_0.png'), '-out', tmpdirname, '-bruteLSB'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         _, _, files = next(os.walk(veritas._keeper_directory))
@@ -29,7 +30,7 @@ def test_lsb_brute_2():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'lsb_alpha_0.png'), '-out', tmpdirname, '-bruteLSB'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         _, _, files = next(os.walk(veritas._keeper_directory))

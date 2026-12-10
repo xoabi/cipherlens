@@ -1,3 +1,4 @@
+# Modified for CipherLens through 2026-12-10. See CHANGES.md and UPSTREAM.md.
 
 import logging
 logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
@@ -7,8 +8,8 @@ import lzma
 import tempfile
 import os
 import hashlib
-import stegoveritas
-from stegoveritas.modules.image import SVImage
+import cipherlens_engine
+from cipherlens_engine.modules.image import SVImage
 
 SCRIPTDIR = os.path.dirname(os.path.realpath(__file__))
 
@@ -21,7 +22,7 @@ def test_filters_general():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'owl_nosteg.jpg'), '-out', tmpdirname, '-imageTransform'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         _, _, files = next(os.walk(tmpdirname))
@@ -38,7 +39,7 @@ def test_filters_truncated_image():
                 g.write(f.read())
 
         args = [os.path.join(tmpdirname, 'pico2018-special-logo.bmp'), '-out', tmpdirname, '-imageTransform'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         assert len(glob(os.path.join(tmpdirname, "*"))) > 3

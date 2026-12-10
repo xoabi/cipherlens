@@ -1,3 +1,4 @@
+# Modified for CipherLens through 2026-12-10. See CHANGES.md and UPSTREAM.md.
 
 import logging
 logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
@@ -5,7 +6,7 @@ logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(mes
 import tempfile
 import os
 import hashlib
-import stegoveritas
+import cipherlens_engine
 import subprocess
 
 SCRIPTDIR = os.path.dirname(os.path.realpath(__file__))
@@ -18,11 +19,11 @@ def test_hide_lsb_command_line():
         hidden_message = 'This is my hidden LSB message!'
 
         # Create the hidden message
-        subprocess.check_output(['stegoveritas_hide_lsb', '-bands', 'R', '-output', new_steg_file, original_file, hidden_message])
+        subprocess.check_output(['cipherlens-hide-lsb', '-bands', 'R', '-output', new_steg_file, original_file, hidden_message])
 
         # Find the hidden message
         args = [new_steg_file, '-out', tmpdirname, '-extractLSB', '-red', '0']
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         _, _, files = next(os.walk(veritas.results_directory))

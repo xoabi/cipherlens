@@ -1,3 +1,4 @@
+# Modified for CipherLens through 2026-12-10. See CHANGES.md and UPSTREAM.md.
 
 import logging
 logging.basicConfig(level=logging.DEBUG, format='%(name)s - %(levelname)s - %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
@@ -5,7 +6,7 @@ logging.basicConfig(level=logging.DEBUG, format='%(name)s - %(levelname)s - %(me
 import tempfile
 import os
 import hashlib
-import stegoveritas
+import cipherlens_engine
 
 SCRIPTDIR = os.path.dirname(os.path.realpath(__file__))
 
@@ -14,7 +15,7 @@ def test_carve_zip_from_elf():
 
     with tempfile.TemporaryDirectory() as tmpdirname:
         args = [os.path.join(SCRIPTDIR, 'bin_with_zip_inside'), '-out', tmpdirname, '-carve']
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         _, _, files = next(os.walk(veritas._keeper_directory))
@@ -33,7 +34,7 @@ def test_carve_png_extract_extension_issue():
 
     with tempfile.TemporaryDirectory() as tmpdirname:
         args = [os.path.join(SCRIPTDIR, 'gz_in_jpeg_missing_extension.jpeg'), '-out', tmpdirname, '-carve']
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         _, _, files = next(os.walk(veritas._keeper_directory))

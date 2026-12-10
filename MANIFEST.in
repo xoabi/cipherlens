@@ -1,0 +1,3 @@
+include README.md UPSTREAM.md CHANGES.md LICENSE.md
+include website/README.md
+recursive-include website/static *.html *.css *.js

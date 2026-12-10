@@ -1,3 +1,4 @@
+# Modified for CipherLens through 2026-12-10. See CHANGES.md and UPSTREAM.md.
 
 import logging
 logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
@@ -5,7 +6,7 @@ logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(mes
 import tempfile
 import os
 import hashlib
-import stegoveritas
+import cipherlens_engine
 import lzma
 
 SCRIPTDIR = os.path.dirname(os.path.realpath(__file__))
@@ -16,7 +17,7 @@ def test_extract_red_0_lrtb():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'lsb_red_0.png'), '-out', tmpdirname, '-extractLSB', '-red', '0'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         # Verify we're expecting that
@@ -27,7 +28,7 @@ def test_extract_green_0_lrtb():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'lsb_green_0.png'), '-out', tmpdirname, '-extractLSB', '-green', '0'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         # Verify we're expecting that
@@ -38,7 +39,7 @@ def test_extract_blue_0_lrtb():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'lsb_blue_0.png'), '-out', tmpdirname, '-extractLSB', '-blue', '0'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         # Verify we're expecting that
@@ -49,7 +50,7 @@ def test_extract_alpha_0_lrtb():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'lsb_alpha_0.png'), '-out', tmpdirname, '-extractLSB', '-alpha', '0'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         # Verify we're expecting that
@@ -60,7 +61,7 @@ def test_extract_rgb_0_lrtb():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'lsb_rgb_0.png'), '-out', tmpdirname, '-extractLSB', '-red', '0', '-green', '0', '-blue', '0'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         # Verify we're expecting that
@@ -76,7 +77,7 @@ def test_extract_truncated_image():
                 g.write(f.read())
 
         args = [os.path.join(tmpdirname, 'pico2018-special-logo.bmp'), '-out', tmpdirname, '-extractLSB', '-red', '0', '-green', '0', '-blue', '0'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         # Just make sure it ran

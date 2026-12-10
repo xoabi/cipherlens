@@ -1,12 +1,13 @@
+# Modified for CipherLens through 2026-12-10. See CHANGES.md and UPSTREAM.md.
 
 import logging
 logging.basicConfig(level=logging.DEBUG,format='%(name)s - %(levelname)s - %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
 
 import tempfile
 import os
-import stegoveritas
+import cipherlens_engine
 from glob import glob
-from stegoveritas.modules.image import SVImage
+from cipherlens_engine.modules.image import SVImage
 
 SCRIPTDIR = os.path.dirname(os.path.realpath(__file__))
 
@@ -14,7 +15,7 @@ def test_steghide_nopass():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'owl_steghide_nopass.jpg'), '-out', tmpdirname, '-steghide'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         hidden = glob(os.path.join(tmpdirname, 'steghide_*.bin'))
@@ -28,7 +29,7 @@ def test_steghide_password():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'owl_steghide_password.jpg'), '-out', tmpdirname, '-steghide', '-password', 'ThisIsThePassword'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         hidden = glob(os.path.join(tmpdirname, 'steghide_*.bin'))
@@ -42,7 +43,7 @@ def test_steghide_wrong_password():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'owl_steghide_password.jpg'), '-out', tmpdirname, '-steghide', '-password', 'ThisIsNotThePassword'] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         hidden = glob(os.path.join(tmpdirname, 'steghide_*.bin'))
@@ -55,7 +56,7 @@ def test_steghide_wordlist():
 
     with tempfile.TemporaryDirectory() as tmpdirname:  
         args = [os.path.join(SCRIPTDIR, 'owl_steghide_password.jpg'), '-out', tmpdirname, '-steghide', '-wordlist', wordlist] 
-        veritas = stegoveritas.StegoVeritas(args=args)
+        veritas = cipherlens_engine.AnalysisEngine(args=args)
         veritas.run()
 
         hidden = glob(os.path.join(tmpdirname, 'steghide_*.bin'))
