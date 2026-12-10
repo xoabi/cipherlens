@@ -101,3 +101,9 @@ A full automatic browser run was also verified in the project's WSL environment
 on 2026-10-25: the original engine generated 51 raster outputs and recovered
 `message.txt` from a controlled PNG with an appended ZIP. Reports, whole-file
 hashes, string filtering, history restoration, and image inspection were checked.
+
+## Credits
+
+The web interface was added by CipherLens and runs the CLI, which uses the
+[StegoVeritas](https://github.com/bannsec/stegoVeritas) analysis engine by Michael
+Bann and its contributors. See [upstream provenance](../UPSTREAM.md).

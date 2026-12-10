@@ -2,7 +2,9 @@
 
 CipherLens is a local file-triage and steganography toolkit for OSINT and digital forensics. Analyze one file or a batch from the terminal or browser, inspect each file's findings, and export a record of the analysis.
 
-The project extends an existing steganography engine with whole-file SHA-256 and entropy, offset-based strings and signature hints, PNG end-marker inspection, batch processing, JSON/HTML reports, and a browser interface backed by the same CLI. See [UPSTREAM.md](UPSTREAM.md) for original credits and [CHANGES.md](CHANGES.md) for the modifications.
+CipherLens builds on [StegoVeritas](https://github.com/bannsec/stegoVeritas), the original steganography toolkit by **Michael Bann (@bannsec) and its contributors**. They created the analysis engine that powers CipherLens's image transformations, bit-plane analysis, metadata inspection, and file carving.
+
+CipherLens adds whole-file SHA-256 and entropy, strings and signature hints with byte offsets, PNG end-marker inspection, batch processing, JSON/HTML reports, and a browser interface backed by the same CLI.
 
 ## Install on Linux or WSL
 
@@ -87,6 +89,6 @@ python tests/native_smoke.py
 
 The web suite requires Flask, and the last command requires the full native toolchain. Node.js is used only by the frontend tests. Core triage is in `cipherlens/`, native analysis modules are in `cipherlens_engine/`, and the Flask server and browser assets are in `website/`.
 
-## License
+## Credits and license
 
-[GNU GPL v2](LICENSE.md). See [upstream provenance and credits](UPSTREAM.md).
+The original StegoVeritas engine is credited to Michael Bann and its contributors. See [upstream provenance](UPSTREAM.md) for the source revision and [change history](CHANGES.md) for the CipherLens modifications. The project is distributed under the [GNU GPL v2](LICENSE.md).
