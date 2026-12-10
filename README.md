@@ -4,7 +4,17 @@ CipherLens is a local file-triage and steganography toolkit for OSINT and digita
 
 CipherLens builds on [StegoVeritas](https://github.com/bannsec/stegoVeritas), the original steganography toolkit by **Michael Bann (@bannsec) and its contributors**. They created the analysis engine that powers CipherLens's image transformations, bit-plane analysis, metadata inspection, and file carving.
 
-CipherLens adds whole-file SHA-256 and entropy, strings and signature hints with byte offsets, PNG end-marker inspection, batch processing, JSON/HTML reports, and a browser interface backed by the same CLI.
+## Why I built CipherLens
+
+I started CipherLens as an OSINT project because I wanted a repeatable way to examine a collection of images, decide which ones deserved a closer look, and share the findings with someone else. StegoVeritas already provided the extraction and image-analysis tools I needed. I built on that engine to bring initial triage, deeper inspection, and reporting into one workflow.
+
+| Workflow improvement | What CipherLens adds |
+| --- | --- |
+| Triage files before deeper analysis | A quick mode summarizes whole-file SHA-256 and byte entropy, shows strings and signature hints with offsets, and checks for data appended after a PNG's end marker. This helps identify files and offsets worth inspecting. |
+| Analyze a collection in one run | Pass multiple files or a directory. Findings and artifacts stay associated with each input, including files with identical names in different folders. |
+| Review and document findings | The local browser interface runs the same CLI and lets you switch between files, inspect their artifacts, and follow analysis progress. Export an HTML report for human review or JSON for scripts and reproducible comparisons. |
+
+These improvements make CipherLens better suited to OSINT batch review and reporting. Its full-analysis mode still uses the inherited extraction engine. A signature match or high entropy is a lead that needs verification.
 
 ## Install on Linux or WSL
 
