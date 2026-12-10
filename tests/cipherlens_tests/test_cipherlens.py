@@ -334,11 +334,13 @@ class CliTests(unittest.TestCase):
 
             events = root / "events.jsonl"
             try:
+                os.chdir(root)
+                workspace = Path.cwd()
                 with patch("cipherlens.cli.load_engine") as load, patch.dict(os.environ, {"CIPHERLENS_EVENT_FILE": str(events)}):
                     load.return_value.return_value.run.side_effect = run_engine
-                    self.assertEqual(self.invoke([str(p) for p in paths] + ["--out", os.path.relpath(root / "out", original)], quick=False), 1)
-                self.assertEqual(Path.cwd(), original)
-                self.assertEqual(calls, [original, original])
+                    self.assertEqual(self.invoke([str(p) for p in paths] + ["--out", "out"], quick=False), 1)
+                self.assertEqual(Path.cwd(), workspace)
+                self.assertEqual(calls, [workspace, workspace])
                 report = json.loads((root / "out" / "report.json").read_text())
                 self.assertEqual([f["deep_analysis"]["status"] for f in report["files"]], ["failed", "completed"])
                 self.assertIn("output", report["files"][0]["deep_analysis"])
