@@ -1,6 +1,30 @@
-*.swp
-*.pyc
-__pycache__
-dist/
+# Python environments and generated files
+.venv*/
+__pycache__/
+*.py[cod]
 *.egg-info/
+.pytest_cache/
+.test-tmp/
+.coverage
+htmlcov/
+build/
+dist/
+*.swp
+.env
+
+# Local analysis and coursework
 results/
+cipherlens-results/
+/demo/
+/output/
+/report/
+/tmp/
+/website/.jobs/
+/website/.preview/
+/START_HERE.txt
+/dog.jpg
+/clouds.png
+/01_alpine_lake_EXIF_GPS.jpg
+/02_street_poster_LSB.png
+/03_kingfisher_embedded_ZIP.png
+/04_city_sunset_XMP.png

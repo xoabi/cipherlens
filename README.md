@@ -1,100 +1,92 @@
-[![Unit Tests](https://github.com/bannsec/stegoVeritas/actions/workflows/unit_tests.yml/badge.svg)](https://github.com/bannsec/stegoVeritas/actions/workflows/unit_tests.yml)
-[![PyPI Statistics](https://img.shields.io/pypi/dm/stegoveritas.svg)](https://pypistats.org/packages/stegoveritas)
-[![Latest Release](https://img.shields.io/pypi/v/stegoveritas.svg)](https://pypi.python.org/pypi/stegoveritas/)
+# CipherLens
 
-# StegoVeritas
-Yet another Stego Tool
+CipherLens is a local file-triage and steganography toolkit for OSINT and digital forensics. Analyze one file or a batch from the terminal or browser, inspect each file's findings, and export a record of the analysis.
 
-# Requirements
-- Python >= 3.8
+The project extends an existing steganography engine with whole-file SHA-256 and entropy, offset-based strings and signature hints, PNG end-marker inspection, batch processing, JSON/HTML reports, and a browser interface backed by the same CLI. See [UPSTREAM.md](UPSTREAM.md) for original credits and [CHANGES.md](CHANGES.md) for the modifications.
 
-# Quick Start
+## Install on Linux or WSL
 
-## Install
-
-### Option 1 -- pip
+Requires Python 3.8 or newer. Ubuntu/WSL is recommended for full analysis.
 
 ```bash
-$ pip3 install stegoveritas
-$ stegoveritas_install_deps
+git clone https://github.com/xoabi/cipherlens.git
+cd cipherlens
+python3 -m venv .venv-linux
+source .venv-linux/bin/activate
+python -m pip install -e '.[web]'
+cipherlens-install-deps
 ```
 
-`stegoveritas_install_deps` currently supports: ubuntu, debian, kali, parrotOS, fedora, archlinux and MacOS.
+If Ubuntu cannot create the environment, install its `python3-venv` package first. The dependency installer uses your OS package manager and may ask for `sudo`. It installs native tools required for features such as metadata, carving, and Steghide extraction. Reactivate the environment in new terminals. Omit `[web]` for a CLI-only install.
 
-### Option 2 -- docker
+## Run an analysis
+
+The commands below use fixtures included in the repository. Replace the paths with your own inputs as needed.
+
+| Task | Command |
+| --- | --- |
+| Full automatic scan | `cipherlens tests/images/owl_nosteg.jpg` |
+| Quick batch scan | `cipherlens tests/images/owl_nosteg.jpg tests/images/owl_trailing.png --quick` |
+| Recursive collection | `cipherlens evidence/ -r --out case-results` |
+| EXIF and XMP metadata | `cipherlens tests/images/owl_exif1.jpg -exif -xmp` |
+| Image transforms and bit planes | `cipherlens tests/images/owl_nosteg.jpg -imageTransform` |
+| Extract red-channel bit 0 | `cipherlens tests/images/lsb_red_0.png -extractLSB -red 0` |
+| Try preset LSB extraction patterns | `cipherlens tests/images/lsb_red_0.png -bruteLSB` |
+| Inspect and extract trailing data | `cipherlens tests/images/owl_trailing.png -trailing` |
+| Carve recognizable file structures | `cipherlens tests/multi/bin_with_zip_inside -carve` |
+| View all options | `cipherlens --help` |
+
+Full is the default. Selecting individual modules runs those modules alongside the triage checks. `--quick` runs just the portable checks and reports. To change what the hint scan retains, use `--scan-mib`, `--min-string`, and `--max-findings`.
+
+### Browser interface
+
+Run `cipherlens-web` and open [the local interface](http://127.0.0.1:5000). Upload files or a folder, choose a scan mode, and use the file selector to switch between findings and artifacts. For storage, progress, and native dependency details, see the [web guide](website/README.md).
+
+### Windows quick mode
+
+Use PowerShell for basic triage, or WSL for full analysis.
+
+```powershell
+git clone https://github.com/xoabi/cipherlens.git
+cd cipherlens
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[web]"
+.\.venv\Scripts\cipherlens.exe tests\images\owl_trailing.png --quick
+.\.venv\Scripts\cipherlens-web.exe
+```
+
+Choose **Quick** when using the browser on native Windows. For a portable scan directly from a source checkout, run `python -m cipherlens tests/images/owl_trailing.png --quick`.
+
+## Where results go
+
+- `cipherlens-results/report.html` is a readable summary. `report.json` contains the structured findings, source paths, and per-file analysis status.
+- `cipherlens-results/deep/<name>-<path-hash>/` contains full-analysis artifacts, including generated images and metadata. Look in its `keepers/` folder for retained carving candidates, and in the file's output folder for direct extractions such as `trailing_data.bin`.
+- `--out` changes the output directory. Use a new output directory for each case to keep reports and artifacts together. Browser jobs store uploaded files and results locally in the server's job directory.
+
+## What the findings mean for OSINT
+
+| Finding | How to use it |
+| --- | --- |
+| SHA-256 | Compare exact copies or confirm you are examining the same bytes as a colleague. Origin and authorship require separate evidence. |
+| Entropy | Measures byte-frequency uncertainty from 0 to 8 bits per byte. JPEG compression can produce a high value by itself. |
+| ASCII strings | Look for URLs, identifiers, or text at a reported byte offset. Random-looking fragments are common in compressed data. |
+| Signature hints | Inspect the surrounding bytes before treating a short signature match as a recovered file. |
+| Metadata | Use GPS, timestamps, and software tags as leads and corroborate them independently. |
+| PNG trailers, bit planes, and carving | Check for appended or encoded content, then validate any recovered data separately. A transformed image is a generated view. |
+
+SHA-256 and entropy cover the entire input. Strings, signatures, and PNG structure are examined within the first 16 MiB by default. PNG checks follow chunk boundaries and verify the IEND CRC. Inspect logs and artifacts as well as the summary, and review reports for local paths or sensitive extracted values before sharing.
+
+## Development
 
 ```bash
-$ sudo docker run -it --rm bannsec/stegoveritas
+python -m unittest discover -s tests/cipherlens_tests -v
+python -m unittest discover -s website/tests -v
+node --test website/tests/frontend.test.cjs
+python tests/native_smoke.py
 ```
 
-### Option 3 -- [BlackArch](https://blackarch.org/)
+The web suite requires Flask, and the last command requires the full native toolchain. Node.js is used only by the frontend tests. Core triage is in `cipherlens/`, native analysis modules are in `cipherlens_engine/`, and the Flask server and browser assets are in `website/`.
 
-```bash
-$ sudo pacman -S stegoveritas
-```
+## License
 
-[PKGBUILD](https://github.com/BlackArch/blackarch/blob/master/packages/stegoveritas/PKGBUILD)
-
-## Running
-StegoVeritas has default actions for most image types (gif,jpeg,png,tiff,bmp)
-and will attempt to run on __any__ file.
-
-`stegoveritas <file>`
-
-If you want to do something specific, you can check out the help:
-
-```
-stegoveritas -h
-usage: stegoveritas [-h] [-out dir] [-debug] [-password PASSWORD]
-                    [-wordlist WORDLIST] [-meta] [-imageTransform]
-                    [-bruteLSB] [-colorMap [N [N ...]]]
-                    [-colorMapRange Start End] [-extractLSB]
-                    [-red index [index ...]] [-green index [index ...]]
-                    [-blue index [index ...]] [-alpha index [index ...]]
-                    [-extract_frames] [-trailing] [-steghide] [-exif]
-                    [-xmp] [-carve] [-steghide]
-                    file
-
-Yet another Stego tool
-
-positional arguments:
-  file                  The file to analyze
-
-optional arguments:
-  -h, --help            show this help message and exit
-  -out dir              Directory to place output in. Defaults to ./results
-  -debug                Enable debugging logging.
-  -password PASSWORD    When applicable, attempt to use this password to
-                        extract data.
-  -wordlist WORDLIST    When applicable, attempt to brute force with this
-                        wordlist.
-
-image options:
-  -meta                 Check file for metadata information
-  -imageTransform       Perform various image transformations on the input
-                        image and save them to the output directory
-  -bruteLSB             Attempt to brute force any LSB related steganography.
-  -colorMap [N [N ...]]
-                        Analyze a color map. Optional arguments are colormap
-                        indexes to save while searching
-  -colorMapRange Start End
-                        Analyze a color map. Same as colorMap but implies a
-                        range of colorMap values to keep
-  -extractLSB           Extract a specific LSB RGB from the image. Use with
-                        -red, -green, -blue, and -alpha
-  -red index [index ...]
-  -green index [index ...]
-  -blue index [index ...]
-  -alpha index [index ...]
-  -extract_frames       Split up an animated gif into individual frames.
-  -trailing             Check for trailing data on the given file
-  -steghide             Check for StegHide hidden info.
-
-multi options:
-  -exif                 Check this file for exif information.
-  -xmp                  Check this file for XMP information.
-  -carve                Attempt to carve/extract things from this file.
-
-Have a good example? Wish it did something more? Submit a ticket:
-https://github.com/bannsec/stegoVeritas
-```
+[GNU GPL v2](LICENSE.md). See [upstream provenance and credits](UPSTREAM.md).
